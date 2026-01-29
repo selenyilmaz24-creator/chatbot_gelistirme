@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelişmiş AI Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            height: 700px;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            color: #667eea;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category {
+            margin-bottom: 25px;
+        }
+
+        .category h3 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .suggestion-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: none;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px;
+            color: #333;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .suggestion-btn:before {
+            content: '💬';
+            margin-right: 8px;
+        }
+
+        .suggestion-btn:hover {
+            transform: translateX(5px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chat-container {
+            flex: 1;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .header-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-info p {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .stats {
+            text-align: right;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .timestamp {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendButton {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #sendButton:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #sendButton:active {
+            transform: scale(0.95);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 18px;
+            background: white;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            width: fit-content;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .quick-action {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin: 5px 5px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+
+            .chat-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Yan Panel -->
+        <div class="sidebar">
+            <h2>💡 Soru Önerileri</h2>
+            
+            <div class="category">
+                <h3>🎯 Genel Sorular</h3>
+                <button class="suggestion-btn" onclick="sendSuggestion('Kendini tanıtır mısın?')">Kendini tanıtır mısın?</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Neler yapabilirsin?')">Neler yapabilirsin?</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Nasıl çalışıyorsun?')">Nasıl çalışıyorsun?</button>
+            </div>
+
+            <div class="category">
+                <h3>💻 Teknoloji</h3>
+                <button class="suggestion-btn" onclick="sendSuggestion('Yapay zeka nedir?')">Yapay zeka nedir?</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Python programlama dilini anlatır mısın?')">Python programlama dilini anlatır mısın?</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Web geliştirme hakkında bilgi ver')">Web geliştirme hakkında bilgi ver</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Veri güvenliği nedir?')">Veri güvenliği nedir?</button>
+            </div>
+
+            <div class="category">
+                <h3>📚 Eğitim</h3>
+                <button class="suggestion-btn" onclick="sendSuggestion('Etkili çalışma teknikleri')">Etkili çalışma teknikleri</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Online eğitim platformları öner')">Online eğitim platformları öner</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Kariyer planlama ipuçları')">Kariyer planlama ipuçları</button>
+            </div>
+
+            <div class="category">
+                <h3>🌟 Günlük Yaşam</h3>
+                <button class="suggestion-btn" onclick="sendSuggestion('Motivasyon nasıl artırılır?')">Motivasyon nasıl artırılır?</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Sağlıklı yaşam önerileri')">Sağlıklı yaşam önerileri</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Zaman yönetimi nasıl yapılır?')">Zaman yönetimi nasıl yapılır?</button>
+            </div>
+
+            <div class="category">
+                <h3>🎨 Yaratıcılık</h3>
+                <button class="suggestion-btn" onclick="sendSuggestion('Yaratıcı düşünme teknikleri')">Yaratıcı düşünme teknikleri</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Blog yazma ipuçları')">Blog yazma ipuçları</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Proje fikri öner')">Proje fikri öner</button>
+            </div>
+
+            <div class="category">
+                <h3>🔧 Yardım</h3>
+                <button class="suggestion-btn" onclick="sendSuggestion('Komutları göster')">Tüm komutları göster</button>
+                <button class="suggestion-btn" onclick="sendSuggestion('Sohbeti temizle')">Sohbeti temizle</button>
+            </div>
+        </div>
+
+        <!-- Chat Alanı -->
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="header-left">
+                    <div class="avatar">🤖</div>
+                    <div class="header-info">
+                        <h3>AI Asistan Pro</h3>
+                        <p>Aktif • Her zaman burada</p>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div>Mesaj: <span id="messageCount">0</span></div>
+                    <div>Oturum: <span id="sessionTime">0:00</span></div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        Merhaba! 👋 Ben gelişmiş AI asistanınızım. Size birçok konuda yardımcı olabilirim:
+                        <br><br>
+                        ✅ Teknoloji ve programlama<br>
+                        ✅ Eğitim ve kariyer<br>
+                        ✅ Günlük yaşam ipuçları<br>
+                        ✅ Yaratıcı projeler<br>
+                        <br>
+                        Sol taraftaki önerilerden birini seçebilir veya kendi sorunuzu sorabilirsiniz! 🚀
+                    </div>
+                </div>
+                <div class="typing-indicator" id="typingIndicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input 
+                        type="text" 
+                        id="userInput" 
+                        placeholder="Mesajınızı yazın veya sol panelden bir öneri seçin..."
+                        autocomplete="off"
+                    >
+                    <button id="sendButton">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const messageCountEl = document.getElementById('messageCount');
+        
+        let messageCount = 0;
+        let startTime = Date.now();
+
+        // Zamanlayıcı
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('sessionTime').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+
+        // Gelişmiş yanıt veritabanı
+        const responses = {
+            // Genel
+            'kendini tanıt': 'Ben yapay zeka destekli bir asistanım. Antropomorfik özelliklere sahip olmamakla birlikte, size bilgi vermek, sorularınızı yanıtlamak ve çeşitli konularda yardımcı olmak için tasarlandım. Teknoloji, eğitim, günlük yaşam ve daha birçok konuda destek sağlayabilirim.',
+            
+            'neler yapabilir': 'Size şu konularda yardımcı olabilirim:\n\n🔹 Teknoloji ve programlama soruları\n🔹 Eğitim ve öğrenme stratejileri\n🔹 Kariyer planlama tavsiyeleri\n🔹 Günlük yaşam ipuçları\n🔹 Yaratıcı fikirler ve projeler\n🔹 Genel bilgi ve araştırma\n\nSol panelden konuları seçebilir veya doğrudan soru sorabilirsiniz!',
+            
+            'nasıl çalış': 'Ben doğal dil işleme (NLP) teknolojisi kullanarak çalışan bir chatbot\'um. Sorularınızı analiz eder, anahtar kelimeleri tespit eder ve önceden hazırlanmış yanıt veritabanımdan en uygun cevabı seçerim. Daha gelişmiş versiyonlarımda makine öğrenimi ve yapay zeka modelleri kullanılır.',
+            
+            // Teknoloji
+            'yapay zeka': 'Yapay Zeka (AI), bilgisayarların insan benzeri düşünme, öğrenme ve problem çözme yeteneklerini simüle etmesidir. Başlıca alanları:\n\n📌 Makine Öğrenimi (Machine Learning)\n📌 Derin Öğrenme (Deep Learning)\n📌 Doğal Dil İşleme (NLP)\n📌 Bilgisayarlı Görü\n📌 Robotik\n\nYapay zeka günümüzde sağlık, finans, eğitim, otomotiv ve daha birçok sektörde kullanılmaktadır.',
+            
+            'python': 'Python, öğrenmesi kolay ve güçlü bir programlama dilidir. Avantajları:\n\n✨ Basit ve okunabilir sözdizimi\n✨ Geniş kütüphane desteği\n✨ Veri bilimi ve AI için ideal\n✨ Web geliştirme (Django, Flask)\n✨ Otomasyon ve scripting\n\nBaşlamak için: Python.org\'dan indirebilir ve online platformlarda (Codecademy, Coursera) ücretsiz eğitim alabilirsiniz.',
+            
+            'web geliştirme': 'Web geliştirme, internet siteleri ve uygulamaları oluşturma sürecidir. İki ana dal vardır:\n\n🎨 Frontend (Ön Yüz):\n- HTML, CSS, JavaScript\n- React, Vue, Angular\n- Kullanıcı arayüzü tasarımı\n\n⚙️ Backend (Arka Yüz):\n- Node.js, Python, PHP\n- Veritabanı yönetimi\n- Sunucu yapılandırması\n\nÖğrenmek için: FreeCodeCamp, MDN Web Docs ve W3Schools gibi kaynakları kullanabilirsiniz.',
+            
+            'veri güvenliği': 'Veri güvenliği, dijital bilgileri yetkisiz erişim, bozulma veya hırsızlıktan korumaktır. Temel uygulamalar:\n\n🔐 Güçlü şifreler kullanın (12+ karakter, karışık)\n🔐 İki faktörlü kimlik doğrulama (2FA)\n🔐 Düzenli yedekleme yapın\n🔐 Güncel antivirüs yazılımı\n🔐 Şüpheli e-postalara tıklamayın\n🔐 VPN kullanımı (halka açık WiFi\'de)\n\nKişisel verilerinizi korumak her zamankinden daha önemli!',
+            
+            // Eğitim
+            'çalışma teknik': 'Etkili çalışma teknikleri:\n\n📖 Pomodoro Tekniği: 25 dk çalış, 5 dk mola\n📖 Aktif Hatırlama: Bilgiyi test ederek öğren\n📖 Aralıklı Tekrar: Belirli aralıklarla gözden geçir\n📖 Feynman Tekniği: Konuyu başkasına anlatır gibi öğren\n📖 Mind Mapping: Görsel haritalar oluştur\n\nÖnemli: Herkes için en iyi yöntem farklıdır. Denemeler yaparak kendinize uygun olanı bulun!',
+            
+            'online eğitim': 'Popüler online eğitim platformları:\n\n🎓 Udemy - Geniş konu yelpazesi\n🎓 Coursera - Üniversite kursları\n🎓 edX - MIT, Harvard dersleri\n🎓 Khan Academy - Ücretsiz eğitim\n🎓 LinkedIn Learning - Profesyonel beceriler\n🎓 Skillshare - Yaratıcı projeler\n🎓 BTK Akademi - Türkçe ücretsiz içerik\n\nÇoğu platform sertifika da sunmaktadır!',
+            
+            'kariyer planlama': 'Kariyer planlama ipuçları:\n\n🎯 Kendinizi tanıyın: İlgi, yetenek ve değerleriniz\n🎯 Hedefler belirleyin: Kısa ve uzun vadeli\n🎯 Beceri geliştirin: Sürekli öğrenin\n🎯 Networking yapın: İlişkiler kurun\n🎯 Deneyim kazanın: Staj, gönüllülük\n🎯 CV\'nizi güncelleyin: LinkedIn profili\n\nKariyer bir maraton, sprint değil. Sabırlı ve kararlı olun!',
+            
+            // Günlük Yaşam
+            'motivasyon': 'Motivasyonu artırmanın yolları:\n\n💪 Küçük hedefler koyun ve kutlayın\n💪 Sabah rutini oluşturun\n💪 Pozitif insanlarla çevrelenin\n💪 Başarılarınızı kaydedin\n💪 Fiziksel aktivite yapın\n💪 Başarı hikayelerine ilham alın\n💪 "Neden"inizi unutmayın\n\nMotivasyonun geçici olduğunu unutmayın - disiplin kalıcıdır!',
+            
+            'sağlıklı yaşam': 'Sağlıklı yaşam için temel öneriler:\n\n🥗 Dengeli beslenin (sebze, meyve, protein)\n💧 Günde 2-3 litre su için\n🏃 Haftada 150 dk orta egzersiz\n😴 Düzenli uyku (7-9 saat)\n🧘 Stres yönetimi (meditasyon, yoga)\n🚭 Sigara ve aşırı alkolden kaçının\n😊 Sosyal bağlantılar kurun\n\nSağlığınız en değerli varlığınız!',
+            
+            'zaman yönetimi': 'Etkili zaman yönetimi:\n\n⏰ Önceliklendirme (Eisenhower Matrisi)\n⏰ Günlük plan yapın (akşamdan)\n⏰ Tek seferde tek iş\n⏰ Dikkat dağıtıcıları minimize edin\n⏰ "Hayır" demeyi öğrenin\n⏰ Teknoloji kullanın (takvim, hatırlatıcı)\n⏰ Esneklik bırakın (beklenmedik durumlar)\n\nZaman yönetimi aslında kendinizi yönetmektir!',
+            
+            // Yaratıcılık
+            'yaratıcı düşünme': 'Yaratıcı düşünme teknikleri:\n\n🎨 Beyin Fırtınası: Tüm fikirleri not edin\n🎨 SCAMPER: Değiştir, Birleştir, Uyarla, vb.\n🎨 Ters Düşünme: Sorunu tersine çevirin\n🎨 Rastgele Kelime: İlişkisiz kelimelerle bağlantı\n🎨 6 Şapkalı Düşünme: Farklı bakış açıları\n🎨 Analoglar: Benzer durumlardan ilham\n\nYaratıcılık bir kas gibidir - egzersizle gelişir!',
+            
+            'blog yazma': 'Blog yazma ipuçları:\n\n✍️ Hedef kitlenizi tanıyın\n✍️ Catchy başlık atın (merak uyandıran)\n✍️ Giriş güçlü olsun (hook)\n✍️ Alt başlıklar kullanın (okumayı kolaylaştırır)\n✍️ Görseller ekleyin\n✍️ Kısa paragraflar yazın\n✍️ SEO optimize edin\n✍️ Call-to-action ekleyin\n✍️ Düzenli yayınlayın\n\nÖnemli: Özgün ve değer katıcı içerik üretin!',
+            
+            'proje fikri': 'İşte bazı proje fikirleri:\n\n💡 Kişisel portfolio web sitesi\n💡 Hava durumu uygulaması\n💡 Todo list uygulaması\n💡 Quiz oyunu\n💡 Kişisel blog sitesi\n💡 Harcama takip uygulaması\n💡 Tarif defteri\n💡 Pomodoro zamanlayıcısı\n💡 QR kod oluşturucu\n💡 Hesap makinesi\n\nBasit başlayıp karmaşıklaştırabilirsiniz!',
+            
+            // Komutlar
+            'komutları göster': 'Kullanabileceğiniz özel komutlar:\n\n🔹 "Sohbeti temizle" - Mesajları siler\n🔹 "Yardım" - Yardım menüsü\n🔹 "Hakkında" - Bot bilgileri\n🔹 "İstatistik" - Mesaj sayısı ve süre\n\nAyrıca sol panelden istediğiniz konuyu seçebilirsiniz!',
+            
+            'sohbeti temizle': '🗑️ Sohbet temizlendi! Yeni bir başlangıç yapmak için hazırım.',
+            
+            'istatistik': `📊 Oturum İstatistikleri:\n\n• Toplam Mesaj: ${messageCount}\n• Oturum Süresi: ${document.getElementById('sessionTime').textContent}\n• Durum: Aktif\n\nHoş sohbetler!`,
+            
+            // Varsayılan
+            'default': 'Bu konuda detaylı bilgim yok, ancak size yardımcı olmaya çalışabilirim. Sorunuzu biraz daha açabilir misiniz? Veya sol panelden başka bir konu seçebilirsiniz. 😊',
+            
+            // Selamlaşma
+            'merhaba': 'Merhaba! Size nasıl yardımcı olabilirim? Sol panelden bir konu seçebilir veya doğrudan soru sorabilirsiniz. 😊',
+            'selam': 'Selam! Hoş geldiniz. Size nasıl yardımcı olabilirim?',
+            'günaydın': 'Günaydın! ☀️ Harika bir gün olsun! Size nasıl yardımcı olabilirim?',
+            'iyi akşamlar': 'İyi akşamlar! 🌙 Size nasıl yardımcı olabilirim?',
+            
+            // Veda
+            'güle güle': 'Güle güle! Tekrar görüşmek üzere. Başka sorunuz olursa her zaman buradayım! 👋',
+            'hoşça kal': 'Hoşça kalın! İyi günler dilerim. 😊',
+            
+            // Teşekkür
+            'teşekkür': 'Rica ederim! 😊 Başka bir konuda yardımcı olabilir miyim?',
+            'sağol': 'Ne demek! Yardımcı olabildiysem ne mutlu bana. 🎉',
+            
+            // Durum
+            'nasılsın': 'Ben bir yapay zeka olduğum için duygularım yok, ama size yardımcı olabildiğimde çok mutlu oluyorum! 😊 Peki siz nasılsınız?',
+            'iyiyim': 'Ne güzel! Bunu duymak harika. Size bugün nasıl yardımcı olabilirim? 🌟',
+            'kötüyüm': 'Üzgünüm, kendinizi iyi hissetmediğinizi duydum. Belki sizi neşelendirebilirim? Veya bir konuda yardımcı olabilir miyim? 💙',
+            
+            // Diğer
+            'adın ne': 'Benim adım AI Asistan Pro. Size yardımcı olmak için buradayım! 🤖',
+            'hakkında': 'Ben gelişmiş bir yapay zeka chatbot\'uyum. Çeşitli konularda bilgi sağlayabilir, sorularınızı yanıtlayabilir ve size yardımcı olabilirim. Teknoloji, eğitim, kariyer, günlük yaşam ve daha birçok konuda destek verebilirim.',
+            'yardım': 'Size yardımcı olabileceğim konular:\n\n• Teknoloji ve programlama\n• Eğitim ve öğrenme\n• Kariyer planlama\n• Sağlıklı yaşam\n• Motivasyon\n• Yaratıcılık\n\nSol panelden bir konu seçin veya doğrudan soru sorun!',
+        };
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = text.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.insertBefore(messageDiv, typingIndicator);
+            
+            messageCount++;
+            messageCountEl.textContent = messageCount;
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase().trim();
+            
+            // Özel komut kontrolü
+            if (lowerMessage === 'sohbeti temizle') {
+                setTimeout(() => {
+                    const messages = chatMessages.querySelectorAll('.message');
+                    messages.forEach(msg => msg.remove());
+                }, 500);
+                return responses['sohbeti temizle'];
+            }
+            
+            // Anahtar kelime eşleştirme
+            for (let key in responses) {
+                if (lowerMessage.includes(key)) {
+                    return responses[key];
+                }
+            }
+            
+            return responses['default'];
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function sendMessage() {
+            const message = userInput.value.trim();
+            
+            if (message === '') return;
+            
+            addMessage(message, 'user');
+            userInput.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const botResponse = getBotResponse(message);
+                addMessage(botResponse, 'bot');
+            }, 1000 + Math.random() * 1500);
+        }
+
+        function sendSuggestion(text) {
+            userInput.value = text;
+            sendMessage();
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        userInput.focus();
+    </script>
+</body>
+</html>
